@@ -1,0 +1,23 @@
+2026-02-22 17:11:05 - palmpesa - INFO - ================================================================================
+2026-02-22 17:11:05 - palmpesa - INFO - STK PUSH REQUEST INITIATED
+2026-02-22 17:11:05 - palmpesa - INFO - Phone: 255712345678, Amount: 200
+2026-02-22 17:11:05 - palmpesa - INFO - Normalized Phone: 255712345678
+2026-02-22 17:11:05 - palmpesa - INFO - Transaction Reference: TEST20260222171105
+2026-02-22 17:11:05 - palmpesa - INFO - Endpoint: https://palmpesa.drmlelwa.co.tz/api/pay-via-mobile
+2026-02-22 17:11:05 - palmpesa - INFO - Headers: {
+  "Content-Type": "application/json",
+  "Accept": "application/json",
+  "User-Agent": "Python-Test-App/1.0"
+}
+2026-02-22 17:11:05 - palmpesa - INFO - Payload: {
+  "user_id": "112",
+  "name": "Test Customer",
+  "email": "test@example.com",
+  "phone": "255712345678",
+  "amount": 200,
+  "transaction_id": "TEST20260222171105",
+  "address": "Tanzania",
+  "postcode": "00000",
+  "buyer_uuid": "123456"
+}
+2026-02-22 17:11:05 - palmpesa - INFO - Sending request to PalmPesa API...

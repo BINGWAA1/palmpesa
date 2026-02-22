@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PalmPesa API Test Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .server-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .server-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .server-info strong {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+        
+        .result pre {
+            background: rgba(0,0,0,0.05);
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        
+        .badge.success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge.error {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .test-results {
+            margin-top: 15px;
+        }
+        
+        .test-item {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        
+        .test-item.pass {
+            border-left: 4px solid #28a745;
+        }
+        
+        .test-item.fail {
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🧪 PalmPesa API Test Tool</h1>
+            <p style="color: #666; margin-bottom: 20px;">Test PalmPesa STK Push from different hosting platforms</p>
+            
+            <div class="server-info">
+                <h3 style="margin-bottom: 10px; color: #333;">📍 Server Information</h3>
+                <p><strong>Hostname:</strong> {{ server_info.hostname }}</p>
+                <p><strong>Local IP:</strong> {{ server_info.local_ip }}</p>
+                <p><strong>Public IP:</strong> {{ server_info.public_ip }}</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>🔌 Connectivity Test</h2>
+            <p style="color: #666; margin-bottom: 20px;">Test basic connectivity to PalmPesa API</p>
+            <button class="btn btn-info" onclick="testConnectivity()">Run Connectivity Tests</button>
+            <div id="connectivityLoading" class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Testing connectivity...</p>
+            </div>
+            <div id="connectivityResult" class="result"></div>
+        </div>
+        
+        <div class="card">
+            <h2>💳 STK Push Test</h2>
+            <form id="stkForm" onsubmit="testSTKPush(event)">
+                <div class="form-group">
+                    <label for="phone">Phone Number (255XXXXXXXXX or 0XXXXXXXXX)</label>
+                    <input type="text" id="phone" name="phone" value="255712345678" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Amount (TZS)</label>
+                    <input type="number" id="amount" name="amount" value="200" min="200" required>
+                </div>
+                
+                <button type="submit" class="btn">Send STK Push</button>
+            </form>
+            
+            <div id="stkLoading" class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Sending STK push...</p>
+            </div>
+            <div id="stkResult" class="result"></div>
+        </div>
+        
+        <div class="card">
+            <h2>🔍 Check Order Status</h2>
+            <form id="statusForm" onsubmit="checkOrderStatus(event)">
+                <div class="form-group">
+                    <label for="order_id">Order ID</label>
+                    <input type="text" id="order_id" name="order_id" placeholder="Enter order ID from STK push" required>
+                </div>
+                
+                <button type="submit" class="btn btn-secondary">Check Status</button>
+            </form>
+            
+            <div id="statusLoading" class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Checking status...</p>
+            </div>
+            <div id="statusResult" class="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        async function testConnectivity() {
+            const resultDiv = document.getElementById('connectivityResult');
+            const loadingDiv = document.getElementById('connectivityLoading');
+            
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/test-connectivity');
+                const data = await response.json();
+                
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result info';
+                
+                let html = '<h3>Connectivity Test Results</h3>';
+                html += '<div class="test-results">';
+                
+                data.tests.forEach(test => {
+                    const status = test.success ? 'pass' : 'fail';
+                    const badge = test.success ? 
+                        '<span class="badge success">✓ PASS</span>' : 
+                        '<span class="badge error">✗ FAIL</span>';
+                    
+                    html += `
+                        <div class="test-item ${status}">
+                            <strong>${test.test}</strong> ${badge}
+                            <p style="margin-top: 5px; font-size: 14px;">${test.message}</p>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                html += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                
+                resultDiv.innerHTML = html;
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>Error:</strong> ' + error.message;
+            }
+        }
+        
+        async function testSTKPush(event) {
+            event.preventDefault();
+            
+            const resultDiv = document.getElementById('stkResult');
+            const loadingDiv = document.getElementById('stkLoading');
+            const form = event.target;
+            
+            const phone = form.phone.value;
+            const amount = form.amount.value;
+            
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/test-stk-push', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone, amount })
+                });
+                
+                const data = await response.json();
+                
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✓ STK Push Sent Successfully!</h3>
+                        <p><strong>Reference:</strong> ${data.reference}</p>
+                        <p><strong>Status Code:</strong> ${data.status_code}</p>
+                        <p style="margin-top: 10px;">Check your phone for the M-Pesa prompt.</p>
+                        <p style="margin-top: 10px;">Use the reference above to check payment status.</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    
+                    // Auto-fill order ID
+                    if (data.response && data.response.order_id) {
+                        document.getElementById('order_id').value = data.response.order_id;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>✗ STK Push Failed</h3>
+                        <p><strong>Status Code:</strong> ${data.status_code}</p>
+                        <p><strong>Error:</strong> ${data.error || 'Unknown error'}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>Error:</strong> ' + error.message;
+            }
+        }
+        
+        async function checkOrderStatus(event) {
+            event.preventDefault();
+            
+            const resultDiv = document.getElementById('statusResult');
+            const loadingDiv = document.getElementById('statusLoading');
+            const form = event.target;
+            
+            const order_id = form.order_id.value;
+            
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/test-order-status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ order_id })
+                });
+                
+                const data = await response.json();
+                
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✓ Status Check Successful</h3>
+                        <p><strong>Order ID:</strong> ${order_id}</p>
+                        <p><strong>Status Code:</strong> ${data.status_code}</p>
+                        <pre>${JSON.stringify(data.response, null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>✗ Status Check Failed</h3>
+                        <p><strong>Error:</strong> ${data.error || 'Unknown error'}</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>Error:</strong> ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
